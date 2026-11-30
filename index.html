@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Frontend Projects Showcase</title>
+  <meta name="description" content="Collection of three frontend web projects: Personal Portfolio Website, Interactive Quiz Application, and Expense Tracker Dashboard.">
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --surface-light: #ffffff;
+      --text-light: #0f172a;
+      --muted-light: #475569;
+      --border-light: #cbd5e1;
+      --accent-light: #0f766e;
+      --accent-ink-light: #ffffff;
+
+      --bg-dark: #0b0f17;
+      --surface-dark: #131a26;
+      --text-dark: #f1f5f9;
+      --muted-dark: #94a3b8;
+      --border-dark: #273244;
+      --accent-dark: #2dd4bf;
+      --accent-ink-dark: #07201e;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-inline-size: 64rem;
+      margin-inline: auto;
+      padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem);
+    }
+
+    header {
+      margin-block-end: 2.5rem;
+    }
+
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 0 0.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.15;
+    }
+
+    .lead {
+      margin: 0;
+      max-inline-size: 58ch;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 1.4rem;
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      background: var(--surface);
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-block-end: 0.65rem;
+    }
+
+    .badge {
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.25rem;
+      line-height: 1.25;
+    }
+
+    .card p {
+      margin: 0 0 1.35rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem 1rem;
+      border-radius: 0.55rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">Frontend Development Showcase</p>
+      <h1>Three Vanilla Web Projects</h1>
+      <p class="lead">
+        Built with semantic HTML5, modern CSS (container queries, native dialogs/popovers, light-dark theming), and zero-dependency JavaScript.
+      </p>
+    </header>
+
+    <section class="grid" aria-label="Projects">
+      <article class="card">
+        <div class="meta">
+          <span>01</span>
+          <span class="badge">Easy</span>
+        </div>
+        <h2>Personal Portfolio Website</h2>
+        <p>Editorial developer portfolio featuring adaptive popover navigation, filterable project case-study modals, scroll reveals, and accessible contact form validation.</p>
+        <a class="btn" href="./01-personal-portfolio/">Open Live Demo &rarr;</a>
+      </article>
+
+      <article class="card">
+        <div class="meta">
+          <span>02</span>
+          <span class="badge">Easy</span>
+        </div>
+        <h2>Interactive Quiz Application</h2>
+        <p>Timed frontend knowledge quiz with topic/count configuration, keyboard shortcuts (1–4 &amp; Enter), instant explanations, SVG score gauge, and missed-question review.</p>
+        <a class="btn" href="./02-interactive-quiz/">Open Live Demo &rarr;</a>
+      </article>
+
+      <article class="card">
+        <div class="meta">
+          <span>03</span>
+          <span class="badge">Medium</span>
+        </div>
+        <h2>Expense Tracker Dashboard</h2>
+        <p>Personal finance &amp; budget tracker with interactive SVG category donut and cashflow charts, multi-column sortable ledger, edit/delete modals, and CSV export.</p>
+        <a class="btn" href="./03-expense-tracker/">Open Live Demo &rarr;</a>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

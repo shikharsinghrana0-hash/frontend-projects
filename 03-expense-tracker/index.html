@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('expense-color-scheme') ?? 'light dark';
+    } catch {
+      /* Ignore storage restrictions */
+    }
+  </script>
+  <title>LedgerFlow — Expense Tracker Dashboard</title>
+  <meta name="description" content="Personal expense tracker and budgeting dashboard with interactive category charts, cashflow trends, and sortable transaction ledger.">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to dashboard</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">₹$</span>
+        <div>
+          <h1 class="brand-title">LedgerFlow</h1>
+          <p class="brand-subtitle">Expense &amp; Budget Dashboard</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="month-select-wrap">
+          <span class="visually-hidden">Filter dashboard by month</span>
+          <select id="month-filter" class="select-compact" aria-label="Filter by month">
+            <option value="all">All Months</option>
+          </select>
+        </label>
+
+        <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">Export CSV</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-demo-btn">Reset Demo</button>
+
+        <button class="theme-toggle" type="button" id="theme-toggle">
+          <span class="theme-option theme-option-light">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+          <span class="theme-option theme-option-dark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container dashboard-main">
+    <!-- KPI Row -->
+    <section class="kpi-grid" aria-label="Financial summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Net Balance</span>
+        <strong class="kpi-value" id="kpi-balance">$0.00</strong>
+        <span class="kpi-note" id="kpi-balance-note">Across selected period</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Total Income</span>
+        <strong class="kpi-value is-income" id="kpi-income">$0.00</strong>
+        <span class="kpi-note" id="kpi-income-count">0 deposits</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Total Expenses</span>
+        <strong class="kpi-value is-expense" id="kpi-expenses">$0.00</strong>
+        <span class="kpi-note" id="kpi-expense-count">0 transactions</span>
+      </article>
+
+      <article class="kpi-card kpi-budget">
+        <div class="kpi-budget-head">
+          <span class="kpi-label">Monthly Expense Budget</span>
+          <button type="button" class="link-btn" id="edit-budget-btn" command="show-modal" commandfor="budget-dialog">
+            Edit Goal
+          </button>
+        </div>
+        <strong class="kpi-value" id="kpi-budget-text">$0 / $0</strong>
+        <progress id="budget-progress" class="budget-progress" max="100" value="0"></progress>
+        <span class="kpi-note" id="kpi-budget-note">Within budget</span>
+      </article>
+    </section>
+
+    <!-- Main Workspace Grid -->
+    <div class="workspace-grid">
+      <!-- Left: Add Transaction Form -->
+      <section class="panel form-panel" aria-labelledby="add-tx-heading">
+        <div class="panel-header">
+          <h2 id="add-tx-heading">Add Transaction</h2>
+          <p class="muted small">Log a new expense or income entry</p>
+        </div>
+
+        <form id="tx-form" class="tx-form" novalidate>
+          <fieldset class="type-switch">
+            <legend class="visually-hidden">Transaction Type</legend>
+            <label class="type-pill">
+              <input type="radio" name="type" value="expense" checked>
+              <span>Expense</span>
+            </label>
+            <label class="type-pill">
+              <input type="radio" name="type" value="income">
+              <span>Income</span>
+            </label>
+          </fieldset>
+
+          <div class="field">
+            <label for="tx-title">Description</label>
+            <span id="tx-title-hint" class="hint">Merchant or source (e.g. Trader Joe's, Payroll)</span>
+            <input
+              type="text"
+              id="tx-title"
+              name="title"
+              required
+              minlength="2"
+              maxlength="60"
+              aria-describedby="tx-title-hint"
+              aria-invalid="false"
+              data-error="tx-title-error"
+            >
+            <div id="tx-title-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Enter a description of at least 2 characters.
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="tx-amount">Amount ($)</label>
+              <span id="tx-amount-hint" class="hint">Must be greater than 0</span>
+              <input
+                type="number"
+                id="tx-amount"
+                name="amount"
+                required
+                min="0.01"
+                step="0.01"
+                inputmode="decimal"
+                aria-describedby="tx-amount-hint"
+                aria-invalid="false"
+                data-error="tx-amount-error"
+              >
+              <div id="tx-amount-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter a valid amount above 0.00.
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tx-date">Date</label>
+              <span id="tx-date-hint" class="hint">Transaction date</span>
+              <input
+                type="date"
+                id="tx-date"
+                name="date"
+                required
+                aria-describedby="tx-date-hint"
+                aria-invalid="false"
+                data-error="tx-date-error"
+              >
+              <div id="tx-date-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Choose a valid transaction date.
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tx-category">Category</label>
+            <span id="tx-category-hint" class="hint">Categories update automatically by type</span>
+            <select
+              id="tx-category"
+              name="category"
+              required
+              aria-describedby="tx-category-hint"
+              aria-invalid="false"
+              data-error="tx-category-error"
+            ></select>
+            <div id="tx-category-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Select a category.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tx-note">Note <span class="muted">(optional)</span></label>
+            <input type="text" id="tx-note" name="note" maxlength="80" placeholder="Add context or receipt ref">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Add Transaction</button>
+        </form>
+      </section>
+
+      <!-- Right: Charts + Ledger -->
+      <div class="analytics-column">
+        <div class="charts-grid">
+          <section class="panel chart-panel" aria-labelledby="category-chart-heading">
+            <div class="panel-header-inline">
+              <div>
+                <h2 id="category-chart-heading">Spending by Category</h2>
+                <p class="muted small">Click a category to filter the ledger</p>
+              </div>
+              <button type="button" class="link-btn" id="clear-cat-filter-btn" hidden>Clear filter</button>
+            </div>
+            <div class="donut-layout">
+              <svg id="category-donut" class="donut-svg" viewBox="0 0 180 180" role="img" aria-labelledby="donut-title">
+                <title id="donut-title">Expense breakdown by category</title>
+              </svg>
+              <ul id="category-legend" class="category-legend"></ul>
+            </div>
+          </section>
+
+          <section class="panel chart-panel" aria-labelledby="cashflow-chart-heading">
+            <div class="panel-header-inline">
+              <div>
+                <h2 id="cashflow-chart-heading">Monthly Cashflow</h2>
+                <p class="muted small">Income vs. expenses across months</p>
+              </div>
+              <div class="legend-inline" aria-hidden="true">
+                <span class="dot-label"><i class="dot income-dot"></i>Income</span>
+                <span class="dot-label"><i class="dot expense-dot"></i>Expenses</span>
+              </div>
+            </div>
+            <svg id="cashflow-chart" class="cashflow-svg" viewBox="0 0 420 190" role="img" aria-labelledby="cashflow-title">
+              <title id="cashflow-title">Monthly income and expenses bar chart</title>
+            </svg>
+          </section>
+        </div>
+
+        <!-- Transactions Table Panel -->
+        <section class="panel table-panel" aria-labelledby="ledger-heading">
+          <div class="ledger-controls">
+            <div>
+              <h2 id="ledger-heading">Transactions Ledger</h2>
+              <p class="muted small" id="ledger-count-text">0 entries</p>
+            </div>
+
+            <div class="filter-bar">
+              <input
+                type="search"
+                id="search-input"
+                class="input-compact"
+                placeholder="Search description or note…"
+                aria-label="Search transactions"
+              >
+              <select id="type-filter" class="select-compact" aria-label="Filter by transaction type">
+                <option value="all">All Types</option>
+                <option value="expense">Expenses</option>
+                <option value="income">Income</option>
+              </select>
+              <select id="category-filter" class="select-compact" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="table-status" role="status" class="visually-hidden"></div>
+
+          <div tabindex="0" role="region" aria-labelledby="tx-table-caption" class="table-wrapper">
+            <table id="tx-table" class="tx-table">
+              <caption id="tx-table-caption" class="visually-hidden">
+                Filtered transactions with sortable date, description, category, and amount columns
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text">
+                    <button type="button" commandfor="tx-table" command="--sort">
+                      <span>Description</span>
+                      <svg class="sort-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path class="arrow-up" d="M4 6l4-4 4 4"></path>
+                        <path class="arrow-down" d="M4 10l4 4 4-4"></path>
+                      </svg>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="text">
+                    <button type="button" commandfor="tx-table" command="--sort">
+                      <span>Category</span>
+                      <svg class="sort-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path class="arrow-up" d="M4 6l4-4 4 4"></path>
+                        <path class="arrow-down" d="M4 10l4 4 4-4"></path>
+                      </svg>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="number" aria-sort="descending">
+                    <button type="button" commandfor="tx-table" command="--sort">
+                      <span>Date</span>
+                      <svg class="sort-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path class="arrow-up" d="M4 6l4-4 4 4"></path>
+                        <path class="arrow-down" d="M4 10l4 4 4-4"></path>
+                      </svg>
+                    </button>
+                  </th>
+                  <th scope="col" data-type="number" class="col-num">
+                    <button type="button" commandfor="tx-table" command="--sort">
+                      <span>Amount</span>
+                      <svg class="sort-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path class="arrow-up" d="M4 6l4-4 4 4"></path>
+                        <path class="arrow-down" d="M4 10l4 4 4-4"></path>
+                      </svg>
+                    </button>
+                  </th>
+                  <th scope="col" class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+          </div>
+
+          <p id="empty-state" class="empty-state" hidden>
+            No transactions match your current filters.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Transaction Modal -->
+  <dialog id="edit-dialog" class="app-dialog" closedby="any" aria-labelledby="edit-dialog-title">
+    <div class="dialog-header">
+      <h1 id="edit-dialog-title">Edit Transaction</h1>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" value="cancel" aria-label="Close edit dialog">&times;</button>
+      </form>
+    </div>
+    <form id="edit-form" class="dialog-form" novalidate>
+      <input type="hidden" id="edit-id" name="id">
+      <div class="field">
+        <label for="edit-type">Type</label>
+        <select id="edit-type" name="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="edit-title">Description</label>
+        <input type="text" id="edit-title" name="title" required minlength="2" maxlength="60" autofocus>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="edit-amount">Amount ($)</label>
+          <input type="number" id="edit-amount" name="amount" required min="0.01" step="0.01">
+        </div>
+        <div class="field">
+          <label for="edit-date">Date</label>
+          <input type="date" id="edit-date" name="date" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="edit-category">Category</label>
+        <select id="edit-category" name="category" required></select>
+      </div>
+      <div class="field">
+        <label for="edit-note">Note</label>
+        <input type="text" id="edit-note" name="note" maxlength="80">
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" id="edit-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit Monthly Budget Modal -->
+  <dialog id="budget-dialog" class="app-dialog" closedby="any" aria-labelledby="budget-dialog-title">
+    <div class="dialog-header">
+      <h1 id="budget-dialog-title">Set Monthly Expense Budget</h1>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" value="cancel" aria-label="Close budget dialog">&times;</button>
+      </form>
+    </div>
+    <form id="budget-form" class="dialog-form">
+      <div class="field">
+        <label for="budget-input">Monthly Expense Limit ($)</label>
+        <span class="hint">Used to calculate your budget progress bar</span>
+        <input type="number" id="budget-input" min="100" step="50" required autofocus>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" id="budget-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Goal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Destructive Confirmation Modal -->
+  <dialog id="confirm-dialog" class="app-dialog" closedby="closerequest" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-header">
+      <h1 id="confirm-dialog-title">Confirm action</h1>
+    </div>
+    <div class="dialog-body">
+      <p id="confirm-dialog-message" class="muted"></p>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog" class="dialog-btn-row">
+        <button type="submit" class="btn btn-secondary" value="cancel" autofocus>Cancel</button>
+        <button type="submit" class="btn btn-danger" id="confirm-ok-btn" value="confirm">Confirm</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notifications -->
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
+</body>
+</html>
