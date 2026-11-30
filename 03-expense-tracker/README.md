@@ -1,5 +1,8 @@
 # 03 — Expense Tracker Dashboard (Medium)
 
+- **Live Demo**: https://shikharsinghrana0-hash.github.io/expense-tracker/
+- **Repository**: https://github.com/shikharsinghrana0-hash/expense-tracker
+
 A responsive personal expense tracker and cashflow analytics dashboard built with semantic HTML5, modern CSS, and vanilla JavaScript—persisted locally via `localStorage`.
 
 ## Features

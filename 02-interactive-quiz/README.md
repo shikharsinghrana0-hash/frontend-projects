@@ -1,5 +1,8 @@
 # 02 — Interactive Quiz Application (Easy)
 
+- **Live Demo**: https://shikharsinghrana0-hash.github.io/interactive-quiz/
+- **Repository**: https://github.com/shikharsinghrana0-hash/interactive-quiz
+
 A fast, keyboard-accessible frontend quiz application with topic selection, configurable timers, instant answer feedback, and a detailed post-quiz review.
 
 ## Features

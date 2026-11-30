@@ -2,11 +2,17 @@
 
 A collection of three standalone frontend web projects organized in separate folders, built with semantic HTML5, modern CSS, and vanilla JavaScript.
 
-## Live Demo Links
+## Separate Live Demos & Repositories
 - **Showcase Hub**: https://shikharsinghrana0-hash.github.io/frontend-projects/
-- **01 Personal Portfolio Website (Easy)**: https://shikharsinghrana0-hash.github.io/frontend-projects/01-personal-portfolio/
-- **02 Interactive Quiz Application (Easy)**: https://shikharsinghrana0-hash.github.io/frontend-projects/02-interactive-quiz/
-- **03 Expense Tracker Dashboard (Medium)**: https://shikharsinghrana0-hash.github.io/frontend-projects/03-expense-tracker/
+- **01 Personal Portfolio Website (Easy)**
+  - Live Demo: https://shikharsinghrana0-hash.github.io/personal-portfolio/
+  - Repository: https://github.com/shikharsinghrana0-hash/personal-portfolio
+- **02 Interactive Quiz Application (Easy)**
+  - Live Demo: https://shikharsinghrana0-hash.github.io/interactive-quiz/
+  - Repository: https://github.com/shikharsinghrana0-hash/interactive-quiz
+- **03 Expense Tracker Dashboard (Medium)**
+  - Live Demo: https://shikharsinghrana0-hash.github.io/expense-tracker/
+  - Repository: https://github.com/shikharsinghrana0-hash/expense-tracker
 
 ## Repository Structure
 ```text
